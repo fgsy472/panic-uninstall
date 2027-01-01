@@ -11,8 +11,8 @@ BT="$SDK/build-tools/34.0.0"
 ANDROID_JAR="$SDK/platforms/android-34/android.jar"
 KEYSTORE="${DEBUG_KEYSTORE:-$HOME/workspace/tools/debug.keystore}"
 OUT="build/manual"
-VERSION_CODE=6
-VERSION_NAME="1.5.0"
+VERSION_CODE=7
+VERSION_NAME="1.6.0"
 
 rm -rf "$OUT"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"

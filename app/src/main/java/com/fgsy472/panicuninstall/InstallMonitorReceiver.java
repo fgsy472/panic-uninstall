@@ -10,10 +10,10 @@ import android.content.Intent;
 import android.net.Uri;
 
 /**
- * 实时防护（1.4.0/1.5.0）：监听新应用安装/更新，自动做风险检查。
- * 风险达拦截阈值时发全屏 Intent 通知拉起拦截页（借鉴游龙安全护盾
- * 风险弹窗思路）；中风险发普通通知提醒。处置始终由用户在拦截页选择，
- * 不擅自卸载任何应用。
+ * 实时防护：监听新应用安装/更新，自动做风险检查。
+ * 自动拦截开启时（1.6.0 默认），任意第三方新装/更新都发全屏 Intent
+ * 通知拉起拦截页；关闭自动拦截后仅达阈值拦截，中风险发普通通知。
+ * 白名单应用不拦截。处置始终由用户在拦截页选择，不擅自卸载任何应用。
  */
 public class InstallMonitorReceiver extends BroadcastReceiver {
     private static final String CHANNEL_ID = "install_monitor";

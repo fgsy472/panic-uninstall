@@ -8,7 +8,7 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.widget.Toast;
 
-/** 触发入口：音量键 / 摇一摇 / 模拟触发统一走这里。 */
+/** 触发入口：摇一摇 / 模拟触发统一走这里。 */
 public final class Trigger {
     private static volatile long lastTriggerAt = 0;
 

@@ -7,7 +7,6 @@ import android.content.SharedPreferences;
 public final class Prefs {
     private static final String NAME = "panic_prefs";
     public static final String KEY_MASTER = "master_enabled";
-    public static final String KEY_VOLUME = "volume_enabled";
     public static final String KEY_SHAKE = "shake_enabled";
     public static final String KEY_CONFIRM = "confirm_enabled";
     public static final String KEY_FOREGROUND_PKG = "foreground_pkg";
@@ -19,6 +18,7 @@ public final class Prefs {
     public static final String KEY_LAST_SCAN = "last_scan_summary";
     public static final String KEY_INTERCEPT = "intercept_enabled";
     public static final String KEY_INTERCEPT_THRESHOLD = "intercept_threshold";
+    public static final String KEY_AUTO_INTERCEPT = "auto_intercept_enabled";
 
     private Prefs() {}
 
@@ -28,10 +28,6 @@ public final class Prefs {
 
     public static boolean masterEnabled(Context ctx) {
         return get(ctx).getBoolean(KEY_MASTER, true);
-    }
-
-    public static boolean volumeEnabled(Context ctx) {
-        return get(ctx).getBoolean(KEY_VOLUME, true);
     }
 
     public static boolean shakeEnabled(Context ctx) {
@@ -57,12 +53,21 @@ public final class Prefs {
         return get(ctx).getBoolean(KEY_INSTALL_MONITOR, true);
     }
 
-    /** 拦截页面（1.5.0）：高风险前台/新装应用全屏拦截，默认开启。 */
+    /** 拦截页面：前台/新装第三方应用全屏拦截，默认开启。 */
     public static boolean interceptEnabled(Context ctx) {
         return get(ctx).getBoolean(KEY_INTERCEPT, true);
     }
 
-    /** 拦截阈值：40/60/80，默认 60。 */
+    /**
+     * 自动拦截所有第三方应用（1.6.0，默认开启）：除安全护盾自身、用户白名单、
+     * 本会话放行与系统关键应用外，任意第三方应用到前台/新装即弹拦截页。
+     * 关闭后恢复为仅风险分达阈值时拦截。
+     */
+    public static boolean autoInterceptEnabled(Context ctx) {
+        return get(ctx).getBoolean(KEY_AUTO_INTERCEPT, true);
+    }
+
+    /** 高风险阈值：40/60/80，默认 60（自动拦截关闭时的拦截线，也是高风险判定线）。 */
     public static int interceptThreshold(Context ctx) {
         int value = get(ctx).getInt(KEY_INTERCEPT_THRESHOLD, 60);
         return (value == 40 || value == 80) ? value : 60;

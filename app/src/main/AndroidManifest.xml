@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Shizuku API（1.3.0）：授权后出现在 Shizuku 授权应用列表，可用 shell 权限 -->
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
-    <!-- 全屏拦截通知（1.5.0）：新装高风险应用时以后台合规方式拉起拦截页。
+    <!-- 全屏拦截通知：新装第三方应用时以后台合规方式拉起拦截页。
          Android 14+ 对非来电/闹钟应用可能需用户在系统设置中额外允许 -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
@@ -65,7 +65,7 @@
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.Dialog.Alert" />
 
-        <!-- 全屏拦截页（1.5.0）：高风险应用警告与放行/处置选择 -->
+        <!-- 全屏拦截页：第三方应用警告与放行/白名单/处置选择 -->
         <activity
             android:name=".InterceptActivity"
             android:exported="false"
@@ -73,7 +73,13 @@
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
 
-        <!-- 无障碍服务：记录前台应用 + 拦截音量下键连按 -->
+        <!-- 白名单管理页（1.6.0）：第三方应用加入/移出白名单 -->
+        <activity
+            android:name=".WhitelistActivity"
+            android:exported="false"
+            android:excludeFromRecents="true" />
+
+        <!-- 无障碍服务：记录前台应用 + 第三方应用自动拦截 -->
         <service
             android:name=".PanicAccessibilityService"
             android:exported="true"

@@ -36,7 +36,6 @@ public class MainActivity extends Activity {
     private TextView foregroundText;
     private TextView logText;
     private Switch masterSwitch;
-    private Switch volumeSwitch;
     private Switch shakeSwitch;
     private Switch confirmSwitch;
     private Switch selfProtectSwitch;
@@ -48,6 +47,7 @@ public class MainActivity extends Activity {
     private TextView scanSummaryText;
     private LinearLayout scanContainer;
     private Switch interceptSwitch;
+    private Switch autoInterceptSwitch;
     private TextView interceptText;
     private Button interceptThresholdButton;
     private boolean scanning = false;
@@ -96,7 +96,6 @@ public class MainActivity extends Activity {
         foregroundText = findViewById(R.id.foregroundText);
         logText = findViewById(R.id.logText);
         masterSwitch = findViewById(R.id.masterSwitch);
-        volumeSwitch = findViewById(R.id.volumeSwitch);
         shakeSwitch = findViewById(R.id.shakeSwitch);
         confirmSwitch = findViewById(R.id.confirmSwitch);
         selfProtectSwitch = findViewById(R.id.selfProtectSwitch);
@@ -108,6 +107,7 @@ public class MainActivity extends Activity {
         scanSummaryText = findViewById(R.id.scanSummaryText);
         scanContainer = findViewById(R.id.scanContainer);
         interceptSwitch = findViewById(R.id.interceptSwitch);
+        autoInterceptSwitch = findViewById(R.id.autoInterceptSwitch);
         interceptText = findViewById(R.id.interceptText);
         interceptThresholdButton = findViewById(R.id.interceptThresholdButton);
         interceptSwitch.setChecked(Prefs.interceptEnabled(this));
@@ -117,20 +117,31 @@ public class MainActivity extends Activity {
                     checked ? "拦截页面已开启" : "拦截页面已关闭");
             refresh();
         });
+        autoInterceptSwitch.setChecked(Prefs.autoInterceptEnabled(this));
+        autoInterceptSwitch.setOnCheckedChangeListener((v, checked) -> {
+            Prefs.get(this).edit().putBoolean(Prefs.KEY_AUTO_INTERCEPT, checked).apply();
+            LogStore.append(this, "拦截", getPackageName(),
+                    checked ? "自动拦截所有第三方应用已开启"
+                            : "自动拦截已关闭，恢复为仅高风险拦截");
+            refresh();
+        });
+        Button whitelistButton = findViewById(R.id.whitelistButton);
+        whitelistButton.setOnClickListener(v ->
+                startActivity(new Intent(this, WhitelistActivity.class)));
         updateThresholdButton();
         interceptThresholdButton.setOnClickListener(v -> {
             int current = Prefs.interceptThreshold(this);
             int next = current == 40 ? 60 : current == 60 ? 80 : 40;
             Prefs.get(this).edit().putInt(Prefs.KEY_INTERCEPT_THRESHOLD, next).apply();
-            LogStore.append(this, "拦截", getPackageName(), "拦截阈值改为 " + next + " 分");
+            LogStore.append(this, "拦截", getPackageName(), "高风险阈值改为 " + next + " 分");
             updateThresholdButton();
             refresh();
         });
-        Button clearTrustButton = findViewById(R.id.clearTrustButton);
-        clearTrustButton.setOnClickListener(v -> {
-            InterceptStore.clearTrusted(this);
-            LogStore.append(this, "拦截", getPackageName(), "信任列表已清空");
-            Toast.makeText(this, "信任列表已清空", Toast.LENGTH_SHORT).show();
+        Button clearWhitelistButton = findViewById(R.id.clearWhitelistButton);
+        clearWhitelistButton.setOnClickListener(v -> {
+            InterceptStore.clearWhitelist(this);
+            LogStore.append(this, "拦截", getPackageName(), "白名单已清空");
+            Toast.makeText(this, "白名单已清空", Toast.LENGTH_SHORT).show();
             refresh();
         });
         Button repairButton = findViewById(R.id.repairAccessibilityButton);
@@ -155,7 +166,6 @@ public class MainActivity extends Activity {
         });
 
         masterSwitch.setChecked(Prefs.masterEnabled(this));
-        volumeSwitch.setChecked(Prefs.volumeEnabled(this));
         shakeSwitch.setChecked(Prefs.shakeEnabled(this));
         confirmSwitch.setChecked(Prefs.confirmEnabled(this));
         selfProtectSwitch.setChecked(Prefs.selfProtectEnabled(this));
@@ -165,8 +175,6 @@ public class MainActivity extends Activity {
             applyShakeService();
             refresh();
         });
-        volumeSwitch.setOnCheckedChangeListener((v, checked) ->
-                Prefs.get(this).edit().putBoolean(Prefs.KEY_VOLUME, checked).apply());
         shakeSwitch.setOnCheckedChangeListener((v, checked) -> {
             Prefs.get(this).edit().putBoolean(Prefs.KEY_SHAKE, checked).apply();
             if (checked) requestNotificationPermission();
@@ -311,7 +319,7 @@ public class MainActivity extends Activity {
     private void updateThresholdButton() {
         if (interceptThresholdButton != null) {
             interceptThresholdButton.setText(
-                    "拦截阈值：" + Prefs.interceptThreshold(this) + " 分（点按切换 40/60/80）");
+                    "高风险阈值：" + Prefs.interceptThreshold(this) + " 分（点按切换 40/60/80）");
         }
     }
 
@@ -470,13 +478,15 @@ public class MainActivity extends Activity {
                         || SelfProtect.isSelfSuspended(this)) ? "被禁用/挂起！" : "正常"));
 
         if (interceptText != null) {
-            java.util.List<String> trusted = InterceptStore.trustedList(this);
+            java.util.List<String> whitelist = InterceptStore.whitelist(this);
             java.util.List<String> recent = InterceptStore.recentRecords(this);
             StringBuilder ib = new StringBuilder();
             ib.append("拦截页面：").append(Prefs.interceptEnabled(this) ? "开启" : "关闭")
-                    .append("，阈值 ").append(Prefs.interceptThreshold(this)).append(" 分\n");
-            ib.append("信任列表：").append(trusted.size()).append(" 个应用");
-            if (!trusted.isEmpty()) ib.append("（").append(String.join("、", trusted)).append("）");
+                    .append("，自动拦截第三方应用：")
+                    .append(Prefs.autoInterceptEnabled(this) ? "开启" : "关闭（仅高风险）")
+                    .append("，高风险阈值 ").append(Prefs.interceptThreshold(this)).append(" 分\n");
+            ib.append("白名单：").append(whitelist.size()).append(" 个应用");
+            if (!whitelist.isEmpty()) ib.append("（").append(String.join("、", whitelist)).append("）");
             ib.append("\n最近拦截记录：");
             if (recent.isEmpty()) {
                 ib.append("暂无");
@@ -571,7 +581,7 @@ public class MainActivity extends Activity {
             detail.setOnClickListener(v -> showRiskDetail(risk));
             row.addView(detail);
             String reason = Whitelist.protectedReason(this, risk.pkg);
-            if (reason == null && risk.score >= 60) {
+            if (reason == null) {
                 Button intercept = new Button(this);
                 intercept.setText("拦截处置");
                 if (glass) Glass.styleDynamic(intercept, density);

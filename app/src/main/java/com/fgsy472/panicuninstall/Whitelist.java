@@ -12,8 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 白名单：以下应用永不卸载。
- * 自身、系统应用、桌面启动器、设置、SystemUI、默认电话/短信等关键应用。
+ * 白名单：以下应用永不自动拦截、永不卸载、永不冻结。
+ * 自身、系统应用、桌面启动器、设置、SystemUI、默认电话/短信等关键应用，
+ * 以及用户在白名单管理页/拦截页手动加入的第三方应用（1.6.0）。
  */
 public final class Whitelist {
     private static final Set<String> HARDCODED = new HashSet<>();
@@ -39,6 +40,7 @@ public final class Whitelist {
     public static String protectedReason(Context ctx, String pkg) {
         if (pkg == null || pkg.isEmpty()) return "未记录到前台应用";
         if (pkg.equals(ctx.getPackageName())) return "这是本应用自身";
+        if (InterceptStore.isWhitelisted(ctx, pkg)) return "用户白名单";
         if (HARDCODED.contains(pkg)) return "关键系统应用（白名单）";
 
         PackageManager pm = ctx.getPackageManager();
@@ -62,6 +64,18 @@ public final class Whitelist {
 
     public static boolean isProtected(Context ctx, String pkg) {
         return protectedReason(ctx, pkg) != null;
+    }
+
+    /** 是否第三方应用：非系统应用、非预装更新应用，且确实存在。 */
+    public static boolean isThirdParty(Context ctx, String pkg) {
+        if (pkg == null || pkg.equals(ctx.getPackageName())) return false;
+        try {
+            ApplicationInfo info = ctx.getPackageManager().getApplicationInfo(pkg, 0);
+            return (info.flags & ApplicationInfo.FLAG_SYSTEM) == 0
+                    && (info.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
     }
 
     private static boolean isLauncher(Context ctx, String pkg) {

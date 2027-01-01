@@ -4,26 +4,21 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
 /**
  * 无障碍服务：
- * - 监听窗口变化记录前台应用（排除自身与白名单类应用，避免覆盖目标）
- * - 前台应用风险达阈值时拉起全屏拦截页（1.5.0）
- * - flagRequestFilterKeyEvents 拦截音量下键：1.5 秒内连按 3 次触发
+ * - 监听窗口变化记录前台应用（自身除外）
+ * - 第三方应用到前台时自动拉起全屏拦截页（1.6.0；白名单/放行/系统关键应用除外）
  * - 心跳：静态实例 + 最近心跳时间戳，供自保巡检判断服务是否真活着
  *   （设置里显示已开启、但服务实际已死是无障碍“经常没有”的常见形态）
  */
 public class PanicAccessibilityService extends AccessibilityService {
-    private static final long WINDOW_MS = 1500;
     private static final long HEARTBEAT_MS = 5_000;
     private static volatile PanicAccessibilityService instance;
     private static volatile long lastHeartbeatAt = 0;
     private static volatile long connectedAt = 0;
 
-    private final long[] pressTimes = new long[3];
-    private int pressCount = 0;
     private final Handler heartbeatHandler = new Handler(Looper.getMainLooper());
     private final Runnable heartbeatRunnable = new Runnable() {
         @Override public void run() {
@@ -54,34 +49,12 @@ public class PanicAccessibilityService extends AccessibilityService {
         if (pkgCs == null) return;
         String pkg = pkgCs.toString();
         if (pkg.equals(getPackageName())) return;
-        if (Whitelist.isProtected(this, pkg)) return;
+        // 前台记录始终更新（含系统/白名单应用），避免摇一摇误伤上一个应用；
+        // 拦截判定内部会排除系统关键应用与用户白名单。
         Prefs.setForeground(this, pkg);
         Interceptor.maybeInterceptForeground(this, pkg);
     }
 
-    @Override
-    protected boolean onKeyEvent(KeyEvent event) {
-        lastHeartbeatAt = System.currentTimeMillis();
-        if (event.getKeyCode() != KeyEvent.KEYCODE_VOLUME_DOWN
-                || event.getAction() != KeyEvent.ACTION_DOWN
-                || event.getRepeatCount() > 0) {
-            return false;
-        }
-        if (!Prefs.masterEnabled(this) || !Prefs.volumeEnabled(this)) return false;
-        long now = System.currentTimeMillis();
-        if (pressCount > 0 && now - pressTimes[0] > WINDOW_MS) {
-            pressCount = 0;
-        }
-        if (pressCount < 3) {
-            pressTimes[pressCount++] = now;
-        }
-        if (pressCount >= 3 && pressTimes[2] - pressTimes[0] <= WINDOW_MS) {
-            pressCount = 0;
-            Trigger.fire(this, "音量下键x3");
-            return true;
-        }
-        return false;
-    }
 
     @Override
     public void onInterrupt() {

@@ -13,14 +13,16 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 拦截页面状态（1.5.0，借鉴游龙安全护盾风险评估弹窗的交互思路，自有实现）：
- * - 信任列表：持久化，加入后以后不再拦截
+ * 拦截页面状态（借鉴游龙安全护盾风险评估弹窗的交互思路，自有实现）：
+ * - 用户白名单（1.6.0，原「信任列表」合并至此，存储键不变、旧数据自动兼容）：
+ *   持久化，加入后永不自动拦截、永不被卸载/冻结，可在白名单管理页增删
  * - 本会话放行：仅进程存活期间有效
  * - 冷却：同一包 5 分钟内不重复拦截
  * - 最近拦截记录：持久化最近 10 条，主界面展示
  */
 public final class InterceptStore {
-    private static final String KEY_TRUSTED = "intercept_trusted_packages";
+    // 存储键沿用 1.5.0 信任列表的键名，升级后旧信任数据直接成为白名单
+    private static final String KEY_WHITELIST = "intercept_trusted_packages";
     private static final String KEY_RECENT = "intercept_recent_records";
     public static final long COOLDOWN_MS = 5 * 60_000L;
 
@@ -29,25 +31,36 @@ public final class InterceptStore {
 
     private InterceptStore() {}
 
-    public static synchronized List<String> trustedList(Context ctx) {
-        return readList(ctx, KEY_TRUSTED);
+    public static synchronized List<String> whitelist(Context ctx) {
+        return readList(ctx, KEY_WHITELIST);
     }
 
-    public static synchronized boolean isTrusted(Context ctx, String pkg) {
-        return pkg != null && trustedList(ctx).contains(pkg);
+    public static synchronized boolean isWhitelisted(Context ctx, String pkg) {
+        return pkg != null && whitelist(ctx).contains(pkg);
     }
 
-    public static synchronized void addTrusted(Context ctx, String pkg) {
-        List<String> list = trustedList(ctx);
+    public static synchronized void addWhitelisted(Context ctx, String pkg) {
+        if (pkg == null) return;
+        List<String> list = whitelist(ctx);
         if (!list.contains(pkg)) {
             list.add(pkg);
-            saveList(ctx, KEY_TRUSTED, list);
+            saveList(ctx, KEY_WHITELIST, list);
         }
         sessionAllowed.add(pkg);
     }
 
-    public static synchronized void clearTrusted(Context ctx) {
-        saveList(ctx, KEY_TRUSTED, new ArrayList<>());
+    public static synchronized void removeWhitelisted(Context ctx, String pkg) {
+        List<String> list = whitelist(ctx);
+        if (list.remove(pkg)) {
+            saveList(ctx, KEY_WHITELIST, list);
+        }
+        // 移出白名单后本会话放行也一并取消，下次打开该应用会重新拦截
+        sessionAllowed.remove(pkg);
+        lastInterceptAt.remove(pkg);
+    }
+
+    public static synchronized void clearWhitelist(Context ctx) {
+        saveList(ctx, KEY_WHITELIST, new ArrayList<>());
     }
 
     public static void allowSession(String pkg) {

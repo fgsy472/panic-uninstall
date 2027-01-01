@@ -12,12 +12,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * 全屏拦截页面（1.5.0）：借鉴游龙安全护盾风险评估弹窗的功能与交互设计
- * （醒目警告、风险分与命中信号逐条列出、放行/信任/处置多选），
+ * 全屏拦截页面：借鉴游龙安全护盾风险评估弹窗的功能与交互设计
+ * （醒目警告、风险分与命中信号逐条列出、放行/白名单/处置多选），
  * 本项目自有代码实现，未复制其代码。
  *
- * 触发：前台打开高风险应用 / 新装更新达阈值（全屏通知）/ 安全扫描处置。
- * 操作：立即卸载（失败将冻结）/ 冻结应用 / 本次放行 / 加入信任列表 / 关闭。
+ * 触发（1.6.0）：自动拦截开启时任意第三方应用到前台/新装即拦截
+ * （自身、用户白名单、本会话放行、系统关键应用除外）；关闭自动拦截后
+ * 仅风险分达阈值拦截。安全扫描也可手动打开。
+ * 操作：立即卸载（失败将冻结）/ 冻结应用 / 本次放行 / 加入白名单 / 关闭。
+ * 标题按风险区分：达阈值为「高风险应用已被拦截」，否则「第三方应用已被拦截」。
  */
 public class InterceptActivity extends Activity {
     public static final String EXTRA_PKG = "pkg";
@@ -30,6 +33,8 @@ public class InterceptActivity extends Activity {
     private boolean glass;
     private boolean choiceLogged = false;
     private TextView detailText;
+    private TextView titleText;
+    private TextView iconText;
     private Button uninstallButton;
     private Button freezeButton;
 
@@ -45,7 +50,7 @@ public class InterceptActivity extends Activity {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
         }
-        setTitle("高风险应用已被拦截");
+        setTitle(titleForScore(score));
 
         String reason = Whitelist.protectedReason(this, pkg);
         buildUi(reason);
@@ -61,6 +66,9 @@ public class InterceptActivity extends Activity {
                 if (isFinishing()) return;
                 score = risk.score;
                 detailText.setText(detailBody(risk));
+                titleText.setText(titleForScore(score));
+                iconText.setText(score >= Prefs.interceptThreshold(this) ? "⚠" : "🛡");
+                setTitle(titleForScore(score));
             });
         }).start();
     }
@@ -70,17 +78,17 @@ public class InterceptActivity extends Activity {
         sb.append("应用：").append(risk.label).append("\n");
         sb.append("包名：").append(risk.pkg).append("\n");
         sb.append("风险分：").append(risk.score).append("（").append(risk.level())
-                .append("，拦截阈值 ").append(Prefs.interceptThreshold(this)).append("）\n");
+                .append("，高风险阈值 ").append(Prefs.interceptThreshold(this)).append("）\n");
         sb.append("触发来源：").append(source).append("\n\n命中风险信号：\n");
         if (risk.signals.isEmpty()) {
-            sb.append("· 暂无明确信号（评分可能已变化）\n");
+            sb.append("· 未发现明显风险信号\n");
         } else {
             for (String signal : risk.signals) sb.append("· ").append(signal).append("\n");
         }
         if (Uninstaller.hasActiveDeviceAdmin(this, pkg)) {
             sb.append("\n警告：该应用已激活设备管理员，可能卸载失败，失败将自动冻结。\n");
         }
-        sb.append("\n评分是启发式提示，不等于判定病毒。确认是你信任的应用可放行或加入信任列表。");
+        sb.append("\n评分是启发式提示，不等于判定病毒。确认是你信任的应用可本次放行，或加入白名单永久放行。");
         return sb.toString();
     }
 
@@ -95,13 +103,15 @@ public class InterceptActivity extends Activity {
         scroll.addView(root);
 
         TextView icon = new TextView(this);
-        icon.setText("⚠");
+        iconText = icon;
+        icon.setText(score >= Prefs.interceptThreshold(this) ? "⚠" : "🛡");
         icon.setTextSize(56);
         icon.setGravity(Gravity.CENTER);
         root.addView(icon);
 
         TextView title = new TextView(this);
-        title.setText("高风险应用已被拦截");
+        titleText = title;
+        title.setText(titleForScore(score));
         title.setTextSize(24);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
@@ -159,10 +169,10 @@ public class InterceptActivity extends Activity {
             logChoice("本次放行（本会话不再拦截）");
             finish();
         });
-        addButton(root, "加入信任列表", v -> {
-            InterceptStore.addTrusted(this, pkg);
-            logChoice("加入信任列表（以后不再拦截）");
-            Trigger.toast(this, "已加入信任列表：" + Whitelist.appLabel(this, pkg));
+        addButton(root, "加入白名单", v -> {
+            InterceptStore.addWhitelisted(this, pkg);
+            logChoice("加入白名单（永久放行，永不拦截/处置）");
+            Trigger.toast(this, "已加入白名单：" + Whitelist.appLabel(this, pkg));
             finish();
         });
         addButton(root, "关闭", v -> {
@@ -190,6 +200,11 @@ public class InterceptActivity extends Activity {
             stylePlainButtons(root, density);
         }
         setContentView(scroll);
+    }
+
+    private String titleForScore(int value) {
+        return value >= Prefs.interceptThreshold(this)
+                ? "高风险应用已被拦截" : "第三方应用已被拦截";
     }
 
     private Button addButton(LinearLayout root, String text,
