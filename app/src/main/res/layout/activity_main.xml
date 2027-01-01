@@ -1,0 +1,373 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="紧急卸载"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="连按 3 次音量下键，或摇一摇手机，快速卸载当前前台应用。"
+            android:textSize="14sp" />
+
+        <Switch
+            android:id="@+id/liquidGlassSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="液态玻璃 UI（可自由切换，默认开启）"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/overviewText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#E8F5E9"
+            android:padding="12dp"
+            android:text="防护总览加载中…"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#FFF3E0"
+            android:padding="12dp"
+            android:text="状态加载中…"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/accessibilityButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="去开启无障碍服务" />
+
+        <Button
+            android:id="@+id/notificationButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="授予通知权限（摇一摇常驻通知）" />
+
+        <Button
+            android:id="@+id/rootCheckButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="重新检测 root / shell 权限" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Shizuku（shell 权限）"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/shizukuText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#E3F2FD"
+            android:padding="12dp"
+            android:text="Shizuku 状态加载中…"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/shizukuButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="请求 Shizuku 授权" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="授权后，「紧急卸载」会出现在 Shizuku 应用的授权应用列表中，卸载/冻结/解冻将优先使用 Shizuku 的 shell 权限，其次 su，最后系统确认弹窗。Shizuku 未安装或未运行时不影响其他功能。"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/masterSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="总开关（启用触发）"
+            android:textSize="16sp" />
+
+        <Switch
+            android:id="@+id/volumeSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="音量下键连按 3 次触发（需无障碍）"
+            android:textSize="16sp" />
+
+        <Switch
+            android:id="@+id/shakeSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="摇一摇触发（前台服务）"
+            android:textSize="16sp" />
+
+        <Switch
+            android:id="@+id/confirmSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="卸载前 3 秒倒计时确认（防误触，推荐开启）"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="自保模式"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="巡检服务定时检查无障碍是否掉线：已获 adb 授权时自动写回设置恢复，未授权时通知提醒。应用被 shell 冻结后自身无法运行，需手动解冻；对方若有 root，没有应用能绝对自保。"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/selfProtectSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="自保巡检服务（默认开启）"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/selfProtectText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#E8F5E9"
+            android:padding="12dp"
+            android:text="自保状态加载中…"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/copyAdbButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="复制 adb 授权命令（WRITE_SECURE_SETTINGS）" />
+
+
+
+        <Button
+            android:id="@+id/repairAccessibilityButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="一键修复无障碍（恢复链：设置权限→Shizuku→su）" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="无障碍经常掉？先点一键修复。仍失败请到厂商设置中允许本应用自启动、后台运行、锁定后台任务，电池策略设为不限制；部分机型还需在无障碍设置中重新开关一次。"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/deviceAdminButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="开启设备管理员（防被直接卸载）" />
+
+        <Button
+            android:id="@+id/batteryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="加入电池优化白名单（减少无障碍掉线）" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="厂商后台限制：请在系统设置中允许本应用自启动、后台运行，并把电池策略设为不限制，否则无障碍和巡检服务可能被系统杀掉。"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/foregroundText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="最近前台应用：暂无记录"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/testButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="模拟触发一次（针对最近前台应用）" />
+
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="高风险拦截页面"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="借鉴游龙安全护盾风险弹窗：前台打开或新装应用风险分达到阈值时，弹出全屏拦截页列出命中信号，由你选择卸载/冻结/本次放行/加入信任。同一应用 5 分钟内不重复拦截，白名单与信任列表永不拦截。"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/interceptSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="拦截页面（默认开启）"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/interceptThresholdButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="拦截阈值：60 分（点按切换 40/60/80）" />
+
+        <TextView
+            android:id="@+id/interceptText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFEBEE"
+            android:padding="12dp"
+            android:text="拦截状态加载中…"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/clearTrustButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="清空信任列表" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="病毒防护扫描"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="扫描已安装第三方应用，按设备管理员、无障碍、悬浮窗、安装未知应用、隐藏图标、危险权限、侧载来源等信号评分。评分是启发式提示，不等于判定病毒；处置前请看详情，白名单应用永不处置。"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/installMonitorSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="实时防护（新应用安装/更新自动检查，默认开启）"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/scanButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="开始安全扫描" />
+
+        <TextView
+            android:id="@+id/scanSummaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFF3E0"
+            android:padding="12dp"
+            android:text="尚未扫描"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/scanContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="已冻结应用"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="卸载失败（例如对方激活了设备管理员）时自动冻结的应用会出现在这里。冻结只是禁用，数据仍在；解冻需 Shizuku 授权或 root。取消对方设备管理员后可重新触发卸载。"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/frozenContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="使用说明：\n1. 先开启无障碍服务（记录前台应用 + 音量键触发）。\n2. 处置通道优先级：Shizuku shell（授权后出现在其授权应用列表）→ su（root / 临时 root）→ 系统卸载确认框；卸载失败（如对方有设备管理员）自动冻结，可在上方解冻。\n3. 系统应用、桌面、设置、电话短信等白名单应用永不卸载。\n4. 液态玻璃 UI 可在顶部开关自由切换，重启保持。详见 README。"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="触发日志"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/logText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="#F5F5F5"
+            android:padding="10dp"
+            android:text="暂无日志"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/clearLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="清空日志" />
+
+    </LinearLayout>
+</ScrollView>

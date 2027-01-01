@@ -1,0 +1,30 @@
+PanicUninstall（紧急卸载 · 安全护盾）
+Copyright 2027 fgsy472
+
+This product includes software developed under the Apache License,
+Version 2.0. See the LICENSE file for the full license text.
+
+参考来源 / References
+----------------------
+- 本项目的病毒防护功能（应用扫描、风险评估、实时检测、ADB 状态提醒、
+  自保思路）参考了开源项目「游龙安全护盾」
+  iill392/youlong-security（https://github.com/iill392/youlong-security，
+  Apache License 2.0）的功能思路。代码为独立实现，未复制其源代码
+  与特征库数据。
+  The malware-protection features of this project were inspired by the
+  open-source project "youlong-security" by iill392 (Apache License 2.0).
+  All code here is an independent implementation; no source code or
+  signature data was copied from that project.
+
+第三方组件 / Third-party components
+----------------------------------
+- Shizuku API（dev.rikka.shizuku:api / provider 13.1.5）
+  Copyright RikkaApps, licensed under the MIT License.
+  https://github.com/RikkaApps/Shizuku-API
+  Gradle 构建时从 Maven Central 拉取；app/libs/ 下的 jar 仅供本地
+  手动编译（build-manual.sh）使用，不随源码仓库分发。
+
+- 液态玻璃（Liquid Glass）UI 为原生 Android Views 实现，仅参考
+  Kyant0/AndroidLiquidGlass（Apache-2.0）、shayann07/liquidglass
+  （Apache-2.0）、styropyr0/Prismal（MIT）等项目的设计语言，
+  未引入其代码。

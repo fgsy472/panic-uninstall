@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">紧急卸载</string>
+    <string name="accessibility_label">紧急卸载触发服务</string>
+    <string name="accessibility_description">记录当前前台应用，并在音量下键连按 3 次时触发紧急卸载确认。不会读取屏幕内容，不收集、不上传任何数据。</string>
+    <string name="device_admin_label">紧急卸载自保</string>
+    <string name="device_admin_description">开启后紧急卸载不能被直接卸载，需先取消激活设备管理员。仅防卸载，不申请任何设备管理权限。</string>
+</resources>
